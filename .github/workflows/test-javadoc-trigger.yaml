@@ -1,0 +1,43 @@
+name: '[TEST ONLY] JavaDoc Trigger Fix Verification'
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch/Tag to generate JavaDocs from (e.g. rel/2.1.0)'
+        required: true
+        default: 'rel/2.1.0'
+
+# Simulates the create-javadoc-aggregated-pr job from prepare-release.yaml
+# using the fixed trigger+await logic, without running the full release pipeline.
+jobs:
+  test-javadoc-trigger:
+    name: 'Test: Trigger + Await JavaDoc Workflow'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      statuses: write
+    steps:
+      - name: 'Checkout repository'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.inputs.branch }}
+
+      - name: 'Get release commit SHA'
+        id: get-sha
+        run: echo "SHA=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
+
+      - name: 'Trigger JavaDoc Workflow'
+        id: trigger-javadoc
+        uses: ./.github/actions/trigger-workflow
+        with:
+          workflow: javadoc.yaml
+          workflow-ref: ${{ github.event.inputs.branch }}
+          commit-sha: ${{ steps.get-sha.outputs.SHA }}
+          parameters: -f branch=${{ github.event.inputs.branch }}
+
+      - name: 'Await JavaDoc Workflow'
+        uses: ./.github/actions/await-workflow
+        with:
+          run-id: ${{ steps.trigger-javadoc.outputs.run-id }}
+          commit-status: 'JavaDoc Aggregation Workflow'

@@ -247,7 +247,7 @@ jobs:
         with:
           repository: ${{ env.DOCS_REPO }}
           path: .ai-sdk-docs
-          token: ${{ github.token }}
+          token: ${{ secrets.FORK_DOCS_TOKEN }}
 
       - name: "Create JavaDoc PR"
         id: create-javadoc-pr
@@ -279,4 +279,4 @@ jobs:
           PR_URL=$(gh pr create --title "$PR_TITLE" --body "$PR_BODY" --repo "${{ env.DOCS_REPO }}")
           echo "PR: $PR_URL" >> $GITHUB_STEP_SUMMARY
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.FORK_DOCS_TOKEN }}
